@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Developers</title>
+  <meta name="claude:search" content="موقع تعريفي لمشروع برمجة لفريق The Developers في الصف الثاني الثانوي. فيه قسم لرأس المشروع وخمسة أقسام لأعضاء الفريق، ويمكن تعديل النصوص وترتيب الأسماء بكلمة مرور. تصميم بسيط بألوان داكنة وفاتحة.">
+  <meta name="description" content="مشروع البرمجة - الصف الثاني الثانوي | فريق The Developers">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231e293b'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%2338bdf8' font-family='sans-serif' font-weight='bold'%3ETD%3C/text%3E%3C/svg%3E">
+
+  <style>
+    html { scroll-behavior: smooth; }
+    :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; background: #f4f4f9; color: #333; }
+    header { background: #1e293b; color: white; text-align: center; padding: 18px 12px 14px; position: static; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .top-bar { max-width: 1000px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; color: #38bdf8; font-size: 28px; letter-spacing: 1px; }
+    .auth-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .auth-btn, .cancel-btn, .reset-btn { border-radius: 6px; padding: 8px 15px; font-family: inherit; cursor: pointer; transition: 0.2s; }
+    .auth-btn { border: none; background: #38bdf8; color: #0f172a; font-weight: bold; }
+    .auth-btn:hover { background: #7dd3fc; }
+    .auth-btn.editing { background: #22c55e; color: #052e16; }
+    .reset-btn { display: none; border: 1px solid #475569; background: transparent; color: #cbd5e1; }
+    .reset-btn:hover { border-color: #f87171; color: #fca5a5; }
+    .edit-active .reset-btn { display: inline-block; }
+    button:focus-visible, nav a:focus-visible, .order-chip:focus-visible, .step-btn:focus-visible, .back-top:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    .status-tag { color: #94a3b8; font-size: 12px; }
+
+    nav { display: flex; flex-direction: row; justify-content: flex-start; align-items: stretch; gap: 10px; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 6px 4px 10px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #38bdf8 #0f172a; }
+    nav a { flex: 0 0 auto; min-width: 155px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; border: 1px solid #334155; border-radius: 8px; padding: 8px 14px; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: bold; font-size: 14px; text-align: right; transition: 0.2s; }
+    nav a.lead-link { border-color: #0284c7; background: #0c4a6e; }
+    nav a:hover { border-color: #38bdf8; background: #172554; color: #ffffff; }
+    .member-name { display: block; color: #f8fafc; font-size: 14px; font-weight: bold; }
+    .member-topic { display: block; color: #38bdf8; font-size: 11.5px; font-weight: normal; line-height: 1.35; }
+
+    .order-panel { display: none; margin-top: 12px; border: 1px solid #334155; border-radius: 8px; padding: 12px; background: #0f172a; text-align: right; }
+    .edit-active .order-panel { display: block; }
+    .order-title { margin-bottom: 6px; color: #38bdf8; font-size: 13px; font-weight: bold; }
+    .order-hint { margin: 0 0 10px; color: #cbd5e1; font-size: 12px; }
+    .order-list { direction: rtl; display: flex; flex-direction: row; justify-content: flex-start; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 8px 4px; -webkit-overflow-scrolling: touch; }
+    .order-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #475569; border-radius: 6px; padding: 8px 10px; background: #1e293b; color: #f8fafc; font-size: 13px; user-select: none; -webkit-user-select: none; }
+    .chip-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 4px; }
+    .chip-label { font-weight: bold; color: #f8fafc; }
+    .chip-sub { font-size: 11px; color: #7dd3fc; }
+    .step-btn { border: 1px solid #475569; border-radius: 4px; background: #0f172a; color: #38bdf8; font-weight: bold; font-size: 12px; padding: 4px 8px; cursor: pointer; }
+    .step-btn:hover:not(:disabled) { background: #38bdf8; color: #0f172a; }
+    .step-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .container { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+    section { margin-bottom: 28px; border-radius: 10px; padding: 35px 25px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    .lead-section { border-right: 5px solid #0284c7; background: #f8fafc; }
+    .section-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    section h2 { margin-top: 5px; border-bottom: 2px solid #38bdf8; padding-bottom: 10px; color: #1e293b; }
+    .author-badge { border-radius: 5px; padding: 5px 12px; background: #e0f2fe; color: #0369a1; font-size: 14px; font-weight: bold; }
+    .lead-badge { background: #dbeafe; color: #1d4ed8; }
+    .back-top { color: #0284c7; text-decoration: none; font-size: 13px; font-weight: bold; }
+    .back-top:hover { text-decoration: underline; }
+
+    [data-editable="true"] { white-space: pre-line; overflow-wrap: anywhere; }
+    .edit-active [data-editable="true"] { min-height: 20px; border-radius: 4px; outline: 2px dashed #0284c7; padding: 4px 8px; background: #f0f9ff; cursor: text; }
+    .edit-active header [data-editable="true"] { outline-color: #38bdf8; background: #0f172a; color: #ffffff; }
+    /* وقت التعديل: عناوين القائمة تبقى سطر واحد */
+    .edit-active .member-topic { white-space: normal; }
+
+    footer { margin-top: 40px; padding: 20px; background: #1e293b; color: #94a3b8; text-align: center; font-size: 14px; }
+
+    .modal { display: none; position: fixed; z-index: 1000; inset: 0; align-items: center; justify-content: center; padding: 20px; background: rgba(15,23,42,.75); }
+    .modal.open { display: flex; }
+    .modal-box { width: min(380px, 100%); border-radius: 12px; padding: 24px; background: white; text-align: right; box-shadow: 0 10px 25px rgba(0,0,0,.25); }
+    .modal-box h2 { margin: 0 0 16px; color: #1e293b; }
+    .modal-box input { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 7px; padding: 11px; font: inherit; }
+    .modal-error { min-height: 20px; margin: 8px 0; color: #dc2626; font-size: 13px; }
+    .modal-actions { display: flex; gap: 8px; }
+    .cancel-btn { border: 1px solid #cbd5e1; background: white; color: #334155; }
+
+    @media (max-width: 600px) {
+      .top-bar { justify-content: center; }
+      .auth-controls { justify-content: center; }
+      section { padding: 25px 18px; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header>
+    <div class="top-bar">
+      <h1 data-editable="true" data-key="site-title">The Developers</h1>
+
+      <div class="auth-controls">
+        <span id="statusText" class="status-tag" role="status" aria-live="polite">وضع العرض</span>
+        <button id="editToggleBtn" type="button" class="auth-btn">دخول للتعديل</button>
+        <button id="discardBtn" type="button" class="reset-btn">تجاهل التعديلات</button>
+        <button id="resetDataBtn" type="button" class="reset-btn">إعادة ضبط</button>
+      </div>
+    </div>
+
+    <nav id="namesNav" aria-label="رأس المشروع وأسماء أعضاء الفريق">
+      <a href="#project-lead" class="lead-link">
+        <span class="member-name">رأس المشروع</span>
+        <span class="member-topic" data-editable="true" data-key="lead-topic">المقدمة والفكرة العامة للمشروع</span>
+      </a>
+      <a href="#member1" data-member="member1">
+        <span class="member-name">أحمد محمد سعيد</span>
+        <span class="member-topic" data-editable="true" data-key="member1-topic">الهيكلة وبناء الواجهة</span>
+      </a>
+      <a href="#member2" data-member="member2">
+        <span class="member-name">محمد هيثم محمد</span>
+        <span class="member-topic" data-editable="true" data-key="member2-topic">التنسيق والتجربة البصرية</span>
+      </a>
+      <a href="#member3" data-member="member3">
+        <span class="member-name">مصطفى محمد أحمد</span>
+        <span class="member-topic" data-editable="true" data-key="member3-topic">البرمجة والتفاعل</span>
+      </a>
+      <a href="#member4" data-member="member4">
+        <span class="member-name">عمرو محمد نصر</span>
+        <span class="member-topic" data-editable="true" data-key="member4-topic">حفظ البيانات والتحكم</span>
+      </a>
+      <a href="#member5" data-member="member5">
+        <span class="member-name">إياد هاني خميس</span>
+        <span class="member-topic" data-editable="true" data-key="member5-topic">الاختبار والنشر والنتائج</span>
+      </a>
+    </nav>
+
+    <div class="order-panel" id="orderPanel">
+      <div class="order-title">تغيير ترتيب الأسماء والأقسام</div>
+      <p class="order-hint">رأس المشروع ثابت في البداية، وحرك الأسماء بـ → أو ← لتغيير ترتيبهم ومسمى دور كل جزء تلقائياً.</p>
+      <div class="order-list" id="orderList" role="list"></div>
+    </div>
+  </header>
+
+  <main class="container" id="editableArea">
+    <section id="project-lead" class="lead-section">
+      <div class="section-top">
+        <span class="author-badge lead-badge">رأس المشروع - فريق The Developers</span>
+        <a href="#top" class="back-top">↑ للأسماء</a>
+      </div>
+      <h2 data-editable="true" data-key="lead-title">رأس المشروع: المقدمة والفكرة العامة</h2>
+      <p data-editable="true" data-key="lead-body">مساحة ثابتة في بداية المشروع لعرض الفكرة الأساسية والهدف العام لمشروع الصف الثاني الثانوي.</p>
+    </section>
+
+    <div id="membersSections">
+      <section id="member1" data-member="member1">
+        <div class="section-top">
+          <span class="author-badge">إعداد: أحمد محمد سعيد</span>
+          <a href="#top" class="back-top">↑ للأسماء</a>
+        </div>
+        <h2 data-editable="true" data-key="member1-title">المحور الأول: الهيكلة وبناء الواجهة</h2>
+        <p data-editable="true" data-key="member1-body">مساحة تجريبية للجزء الخاص بأحمد محمد سعيد.</p>
+      </section>
+
+      <section id="member2" data-member="member2">
+        <div class="section-top">
+          <span class="author-badge">إعداد: محمد هيثم محمد</span>
+          <a href="#top" class="back-top">↑ للأسماء</a>
+        </div>
+        <h2 data-editable="true" data-key="member2-title">المحور الثاني: التنسيق والتجربة البصرية</h2>
+        <p data-editable="true" data-key="member2-body">مساحة تجريبية للجزء الخاص بمحمد هيثم محمد.</p>
+      </section>
+
+      <section id="member3" data-member="member3">
+        <div class="section-top">
+          <span class="author-badge">إعداد: مصطفى محمد أحمد</span>
+          <a href="#top" class="back-top">↑ للأسماء</a>
+        </div>
+        <h2 data-editable="true" data-key="member3-title">المحور الثالث: البرمجة والتفاعل</h2>
+        <p data-editable="true" data-key="member3-body">مساحة تجريبية للجزء الخاص بمصطفى محمد أحمد.</p>
+      </section>
+
+      <section id="member4" data-member="member4">
+        <div class="section-top">
+          <span class="author-badge">إعداد: عمرو محمد نصر</span>
+          <a href="#top" class="back-top">↑ للأسماء</a>
+        </div>
+        <h2 data-editable="true" data-key="member4-title">المحور الرابع: حفظ البيانات والتحكم</h2>
+        <p data-editable="true" data-key="member4-body">مساحة تجريبية للجزء الخاص بعمرو محمد نصر.</p>
+      </section>
+
+      <section id="member5" data-member="member5">
+        <div class="section-top">
+          <span class="author-badge">إعداد: إياد هاني خميس</span>
+          <a href="#top" class="back-top">↑ للأسماء</a>
+        </div>
+        <h2 data-editable="true" data-key="member5-title">المحور الخامس: الاختبار والنشر والنتائج</h2>
+        <p data-editable="true" data-key="member5-body">مساحة تجريبية للجزء الخاص بإياد هاني خميس.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>مشروع البرمجة - الصف الثاني الثانوي | فريق The Developers</footer>
+
+  <div id="passwordModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
+    <div class="modal-box">
+      <h2 id="passwordTitle">كلمة مرور التعديل</h2>
+      <input id="passwordInput" type="password" placeholder="اكتب الباسورد" aria-label="كلمة المرور" autocomplete="off">
+      <div id="passwordError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button id="confirmLoginBtn" type="button" class="auth-btn">دخول</button>
+        <button id="cancelModalBtn" type="button" class="cancel-btn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmMessage">
+    <div class="modal-box">
+      <h2 id="confirmMessage"></h2>
+      <div class="modal-actions">
+        <button id="confirmYesBtn" type="button" class="auth-btn">تأكيد</button>
+        <button id="confirmNoBtn" type="button" class="cancel-btn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "the_developers_v9";
+      // ملاحظة: أي باسورد داخل كود الصفحة ظاهر لمن يفتح "عرض المصدر".
+      // الحماية الحقيقية تحتاج سيرفر.
+      var EDIT_PASSWORD = "phantom_strike";
+      var MEMBER_IDS = ["member1", "member2", "member3", "member4", "member5"];
+      var RANK_LABELS = ["المحور الأول", "المحور الثاني", "المحور الثالث", "المحور الرابع", "المحور الخامس"];
+
+      var isEditing = false;
+      var defaultTexts = {};
+      var defaultOrder = MEMBER_IDS.slice();
+      var savedTexts = {};
+      var savedOrder = MEMBER_IDS.slice();
+
+      var orderList = document.getElementById("orderList");
+      var statusText = document.getElementById("statusText");
+      var editToggleBtn = document.getElementById("editToggleBtn");
+      var resetDataBtn = document.getElementById("resetDataBtn");
+      var discardBtn = document.getElementById("discardBtn");
+      var confirmLoginBtn = document.getElementById("confirmLoginBtn");
+      var cancelModalBtn = document.getElementById("cancelModalBtn");
+      var passwordModal = document.getElementById("passwordModal");
+      var passwordInput = document.getElementById("passwordInput");
+      var passwordError = document.getElementById("passwordError");
+      var namesNav = document.getElementById("namesNav");
+      var confirmModal = document.getElementById("confirmModal");
+      var confirmMessage = document.getElementById("confirmMessage");
+      var confirmYesBtn = document.getElementById("confirmYesBtn");
+      var confirmNoBtn = document.getElementById("confirmNoBtn");
+      var pendingConfirm = null;
+      var sharedDoc = null;
+
+      function askConfirm(message, onYes) {
+        pendingConfirm = onYes;
+        confirmMessage.textContent = message;
+        confirmModal.classList.add("open");
+        confirmYesBtn.focus();
+      }
+
+      function closeConfirm(run) {
+        confirmModal.classList.remove("open");
+        var cb = pendingConfirm;
+        pendingConfirm = null;
+        if (run && cb) cb();
+      }
+
+      function setStatus(message) { statusText.textContent = message; }
+
+      function getEditables() {
+        return Array.prototype.slice.call(document.querySelectorAll('[data-editable="true"][data-key]'));
+      }
+
+      function readText(element) {
+        return element.innerText.replace(/\u00a0/g, " ").replace(/\s+$/, "");
+      }
+
+      function getCurrentTexts() {
+        var texts = {};
+        getEditables().forEach(function (element) { texts[element.dataset.key] = readText(element); });
+        return texts;
+      }
+
+      function applyTexts(texts) {
+        getEditables().forEach(function (element) {
+          var value = texts[element.dataset.key];
+          if (typeof value === "string") element.textContent = value;
+        });
+        syncRankTitles();
+        renderOrderControls();
+      }
+
+      function normalizeOrder(orderArray) {
+        var result = [];
+        if (Array.isArray(orderArray)) {
+          orderArray.forEach(function (id) {
+            if (MEMBER_IDS.indexOf(id) !== -1 && result.indexOf(id) === -1) result.push(id);
+          });
+        }
+        MEMBER_IDS.forEach(function (id) { if (result.indexOf(id) === -1) result.push(id); });
+        return result;
+      }
+
+      function getCurrentOrder() {
+        return Array.prototype.slice.call(document.querySelectorAll("#namesNav a[data-member]"))
+          .map(function (link) { return link.dataset.member; });
+      }
+
+      function stripExistingRankPrefix(text) {
+        return text.replace(
+          /^(المحور\s+(الأول|الثاني|الثالث|الرابع|الخامس)|الجزء\s+(الأول|الثاني|الثالث|الرابع|الخامس))\s*[:\-–]\s*/,
+          ""
+        );
+      }
+
+      function syncRankTitles() {
+        var container = document.getElementById("membersSections");
+        var links = Array.prototype.slice.call(namesNav.querySelectorAll("a[data-member]"));
+
+        links.forEach(function (link, idx) {
+          var memberId = link.dataset.member;
+          var rankPrefix = RANK_LABELS[idx] || ("المحور " + (idx + 1));
+          var topicEl = link.querySelector(".member-topic");
+          var section = container.querySelector('section[data-member="' + memberId + '"]');
+          var headingEl = section ? section.querySelector("h2") : null;
+
+          if (topicEl) {
+            topicEl.textContent = rankPrefix + ": " + stripExistingRankPrefix(topicEl.textContent.trim());
+          }
+          if (headingEl) {
+            headingEl.textContent = rankPrefix + ": " + stripExistingRankPrefix(headingEl.textContent.trim());
+          }
+        });
+      }
+
+      function shiftMember(memberId, delta) {
+        var order = getCurrentOrder();
+        var from = order.indexOf(memberId);
+        if (from === -1) return;
+        var to = from + delta;
+        if (to < 0 || to >= order.length) return;
+
+        var temp = order[from];
+        order[from] = order[to];
+        order[to] = temp;
+        applyOrder(order, memberId);
+      }
+
+      function renderOrderControls() {
+        var savedScrollLeft = orderList.scrollLeft;
+        orderList.innerHTML = "";
+        var links = Array.prototype.slice.call(document.querySelectorAll("#namesNav a[data-member]"));
+
+        links.forEach(function (link, idx) {
+          var memberId = link.dataset.member;
+          var nameEl = link.querySelector(".member-name");
+          var topicEl = link.querySelector(".member-topic");
+
+          var chip = document.createElement("div");
+          chip.className = "order-chip";
+          chip.dataset.member = memberId;
+          chip.setAttribute("role", "listitem");
+          chip.tabIndex = 0;
+
+          var moveRightBtn = document.createElement("button");
+          moveRightBtn.type = "button";
+          moveRightBtn.className = "step-btn";
+          moveRightBtn.textContent = "→";
+          moveRightBtn.title = "تحريك لليمين";
+          moveRightBtn.disabled = idx === 0;
+          moveRightBtn.addEventListener("click", function () { shiftMember(memberId, -1); });
+
+          var infoBox = document.createElement("span");
+          infoBox.className = "chip-info";
+
+          var label = document.createElement("span");
+          label.className = "chip-label";
+          label.textContent = nameEl ? nameEl.textContent : link.textContent;
+
+          var sub = document.createElement("span");
+          sub.className = "chip-sub";
+          sub.textContent = topicEl ? topicEl.textContent : "";
+
+          infoBox.appendChild(label);
+          if (topicEl) infoBox.appendChild(sub);
+
+          var moveLeftBtn = document.createElement("button");
+          moveLeftBtn.type = "button";
+          moveLeftBtn.className = "step-btn";
+          moveLeftBtn.textContent = "←";
+          moveLeftBtn.title = "تحريك لليسار";
+          moveLeftBtn.disabled = idx === links.length - 1;
+          moveLeftBtn.addEventListener("click", function () { shiftMember(memberId, 1); });
+
+          chip.appendChild(moveRightBtn);
+          chip.appendChild(infoBox);
+          chip.appendChild(moveLeftBtn);
+          orderList.appendChild(chip);
+        });
+
+        orderList.scrollLeft = savedScrollLeft;
+      }
+
+      function applySharedData(data) {
+        if (!data || isEditing) return;
+        var order = Array.isArray(data.order) ? normalizeOrder(data.order) : null;
+        var texts = data.texts && typeof data.texts === "object" ? data.texts : null;
+        if (!order && !texts) return;
+
+        var same =
+          (!order || order.join() === getCurrentOrder().join()) &&
+          (!texts || Object.keys(texts).every(function (k) {
+            return getCurrentTexts()[k] === texts[k] || typeof texts[k] !== "string";
+          }));
+        if (same) return;
+
+        if (order) applyOrder(order);
+        if (texts) applyTexts(texts);
+        savedTexts = getCurrentTexts();
+        savedOrder = getCurrentOrder();
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ texts: savedTexts, order: savedOrder }));
+        } catch (error) {}
+      }
+
+      function initSharedStore() {
+        if (!window.claude || typeof window.claude.use !== "function") return;
+        window.claude.use("db").then(function (db) {
+          if (!db) return;
+          sharedDoc = db.doc("site/content");
+          sharedDoc.onSnapshot(function (snap) {
+            if (snap.exists) applySharedData(snap.data());
+          }, function () {});
+        }).catch(function () {});
+      }
+
+      function pushShared(texts, order, okMessage) {
+        if (!sharedDoc) return false;
+        sharedDoc.set({ texts: texts, order: order }).then(function () {
+          setStatus(okMessage);
+        }).catch(function () {
+          setStatus("تم الحفظ في متصفحك فقط (ليس لديك صلاحية التعديل المشترك)");
+        });
+        return true;
+      }
+
+      function getRoleTexts() {
+        return Array.prototype.slice.call(namesNav.querySelectorAll("a[data-member]")).map(function (link) {
+          var section = document.querySelector('#membersSections section[data-member="' + link.dataset.member + '"]');
+          var h = section ? section.querySelector("h2") : null;
+          var t = link.querySelector(".member-topic");
+          return {
+            topic: t ? stripExistingRankPrefix(t.textContent.trim()) : "",
+            title: h ? stripExistingRankPrefix(h.textContent.trim()) : ""
+          };
+        });
+      }
+
+      function setRoleTexts(roles) {
+        Array.prototype.slice.call(namesNav.querySelectorAll("a[data-member]")).forEach(function (link, i) {
+          var section = document.querySelector('#membersSections section[data-member="' + link.dataset.member + '"]');
+          var h = section ? section.querySelector("h2") : null;
+          var t = link.querySelector(".member-topic");
+          if (!roles[i]) return;
+          if (t) t.textContent = roles[i].topic;
+          if (h) h.textContent = roles[i].title;
+        });
+      }
+
+      function applyOrder(orderArray, focusMemberId) {
+        var safeOrder = normalizeOrder(orderArray);
+        var container = document.getElementById("membersSections");
+        var pageX = window.pageXOffset;
+        var pageY = window.pageYOffset;
+        var navScroll = namesNav.scrollLeft;
+        var roles = getRoleTexts();
+
+        safeOrder.forEach(function (memberId) {
+          var link = namesNav.querySelector('a[data-member="' + memberId + '"]');
+          var section = container.querySelector('section[data-member="' + memberId + '"]');
+          if (link) namesNav.appendChild(link);
+          if (section) container.appendChild(section);
+        });
+
+        setRoleTexts(roles);
+        syncRankTitles();
+        renderOrderControls();
+
+        if (focusMemberId) {
+          var target = orderList.querySelector('[data-member="' + focusMemberId + '"]');
+          if (target) target.focus({ preventScroll: true });
+        }
+
+        namesNav.scrollLeft = navScroll;
+        window.scrollTo(pageX, pageY);
+      }
+
+      function hasUnsavedChanges() {
+        var texts = getCurrentTexts();
+        return (
+          Object.keys(texts).some(function (key) { return texts[key] !== savedTexts[key]; }) ||
+          getCurrentOrder().join() !== savedOrder.join()
+        );
+      }
+
+      function makeEditable(element) {
+        try { element.contentEditable = "plaintext-only"; } catch (error) {}
+        if (element.contentEditable !== "plaintext-only") element.contentEditable = "true";
+      }
+
+      function activateEditMode() {
+        isEditing = true;
+        document.body.classList.add("edit-active");
+        getEditables().forEach(makeEditable);
+        editToggleBtn.textContent = "حفظ التعديلات";
+        editToggleBtn.classList.add("editing");
+        setStatus("وضع التعديل مفعل");
+      }
+
+      function deactivateEditMode() {
+        isEditing = false;
+        document.body.classList.remove("edit-active");
+        getEditables().forEach(function (element) { element.removeAttribute("contenteditable"); });
+        syncRankTitles();
+        renderOrderControls();
+        editToggleBtn.textContent = "دخول للتعديل";
+        editToggleBtn.classList.remove("editing");
+      }
+
+      function saveAllState() {
+        syncRankTitles();
+        var texts = getCurrentTexts();
+        var order = getCurrentOrder();
+        savedTexts = Object.assign({}, texts);
+        savedOrder = order.slice();
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ texts: texts, order: order }));
+          return "saved";
+        } catch (error) {
+          return "session_only";
+        }
+      }
+
+      function openPasswordModal() {
+        passwordModal.classList.add("open");
+        passwordError.textContent = "";
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+
+      function isModalOpen() { return passwordModal.classList.contains("open"); }
+
+      function closePasswordModal() {
+        passwordModal.classList.remove("open");
+        passwordInput.value = "";
+        editToggleBtn.focus();
+      }
+
+      function checkPassword() {
+        if (passwordInput.value === EDIT_PASSWORD) {
+          closePasswordModal();
+          activateEditMode();
+        } else {
+          passwordError.textContent = "الباسورد غير صحيح";
+          passwordInput.select();
+        }
+      }
+
+      function toggleEditMode() {
+        if (!isEditing) { openPasswordModal(); return; }
+
+        var saveResult = saveAllState();
+        deactivateEditMode();
+        setStatus(saveResult === "saved" ? "تم الحفظ في متصفحك" : "تم التطبيق (بدون حفظ دائم على هذا المتصفح)");
+        if (pushShared(savedTexts, savedOrder, "تم الحفظ ومشاركته مع الفريق")) {
+          setStatus("جارٍ الحفظ للجميع...");
+        }
+      }
+
+      function discardChanges() {
+        if (!isEditing) return;
+
+        function doDiscard() {
+          deactivateEditMode();
+          applyOrder(savedOrder);
+          applyTexts(savedTexts);
+          setStatus("تم تجاهل التعديلات");
+        }
+
+        if (hasUnsavedChanges()) {
+          askConfirm("تجاهل التعديلات والرجوع لآخر نسخة محفوظة؟", doDiscard);
+        } else {
+          doDiscard();
+        }
+      }
+
+      function resetSavedData() {
+        if (!isEditing) return;
+
+        askConfirm("إعادة جميع التعديلات والترتيب للوضع الأصلي؟", function () {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (error) {}
+
+          deactivateEditMode();
+          applyOrder(defaultOrder);
+          applyTexts(defaultTexts);
+          savedTexts = Object.assign({}, defaultTexts);
+          savedOrder = defaultOrder.slice();
+          setStatus("تمت إعادة الضبط");
+          pushShared(defaultTexts, defaultOrder, "تمت إعادة الضبط للجميع");
+        });
+      }
+
+      editToggleBtn.addEventListener("click", toggleEditMode);
+      discardBtn.addEventListener("click", discardChanges);
+      resetDataBtn.addEventListener("click", resetSavedData);
+      confirmLoginBtn.addEventListener("click", checkPassword);
+      cancelModalBtn.addEventListener("click", closePasswordModal);
+      confirmYesBtn.addEventListener("click", function () { closeConfirm(true); });
+      confirmNoBtn.addEventListener("click", function () { closeConfirm(false); });
+      confirmModal.addEventListener("click", function (event) {
+        if (event.target.id === "confirmModal") closeConfirm(false);
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && confirmModal.classList.contains("open")) closeConfirm(false);
+      });
+
+      // أثناء التعديل: الضغط على نص داخل القائمة لا ينقلك للقسم
+      namesNav.addEventListener("click", function (event) {
+        if (isEditing && event.target.closest('[data-editable="true"]')) {
+          event.preventDefault();
+        }
+      });
+
+      orderList.addEventListener("keydown", function (event) {
+        var chip = event.target.closest(".order-chip");
+        if (!chip || event.target.closest(".step-btn")) return;
+
+        var step = 0;
+        if (event.key === "ArrowRight") step = -1;
+        if (event.key === "ArrowLeft") step = 1;
+        if (!step) return;
+
+        event.preventDefault();
+        shiftMember(chip.dataset.member, step);
+      });
+
+      passwordInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") checkPassword();
+      });
+
+      passwordModal.addEventListener("click", function (event) {
+        if (event.target.id === "passwordModal") closePasswordModal();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!isModalOpen()) return;
+
+        if (event.key === "Escape") { closePasswordModal(); return; }
+
+        if (event.key === "Tab") {
+          var focusable = Array.prototype.slice.call(
+            document.querySelectorAll("#passwordModal input, #passwordModal button")
+          );
+          var first = focusable[0];
+          var last = focusable[focusable.length - 1];
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      // منع Enter في العناوين وفي نصوص القائمة (سطر واحد فقط)
+      document.addEventListener("keydown", function (event) {
+        if (!isEditing || event.key !== "Enter") return;
+
+        var editable = event.target.closest && event.target.closest('[data-editable="true"]');
+        if (editable && (/^H[1-6]$/.test(editable.tagName) || editable.classList.contains("member-topic"))) {
+          event.preventDefault();
+        }
+      });
+
+      // لصق كنص عادي فقط (احتياطي للمتصفحات اللي لا تدعم plaintext-only)
+      document.addEventListener("paste", function (event) {
+        var editable = event.target.closest &&
+          event.target.closest('[data-editable="true"][contenteditable]');
+        if (!editable || !event.clipboardData) return;
+
+        event.preventDefault();
+        var text = event.clipboardData.getData("text/plain");
+        if (editable.classList.contains("member-topic") || /^H[1-6]$/.test(editable.tagName)) {
+          text = text.replace(/\s*[\r\n]+\s*/g, " ");
+        }
+        document.execCommand("insertText", false, text);
+      });
+
+      window.addEventListener("beforeunload", function (event) {
+        if (isEditing && hasUnsavedChanges()) {
+          event.preventDefault();
+          event.returnValue = "";
+        }
+      });
+
+      function initPage() {
+        syncRankTitles();
+        defaultTexts = getCurrentTexts();
+        defaultOrder = getCurrentOrder();
+        savedTexts = Object.assign({}, defaultTexts);
+        savedOrder = defaultOrder.slice();
+        renderOrderControls();
+
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var saved = JSON.parse(raw);
+            if (saved && Array.isArray(saved.order)) applyOrder(saved.order);
+            if (saved && saved.texts && typeof saved.texts === "object") applyTexts(saved.texts);
+            savedTexts = getCurrentTexts();
+            savedOrder = getCurrentOrder();
+          }
+        } catch (error) {
+          console.warn("Could not load saved data:", error);
+        }
+
+        setStatus("وضع العرض");
+        initSharedStore();
+      }
+
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", initPage);
+      } else {
+        initPage();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>The Developers</title>
   <meta name="google-site-verification" content="MQau_9uUwFOkDsVEchkSs8HN4XTpRRpmyUsn1twF4js" />
-  <meta name="claude:search" content="موقع تعريفي لمشروع برمجة لفريق The Developers في الصف الثاني الثانوي. فيه قسم لرأس المشروع وخمسة أقسام لأعضاء الفريق، ويمكن تعديل النصوص وترتيب الأسماء بكلمة مرور. تصميم بسيط بألوان داكنة وفاتحة.">
   <meta name="description" content="مشروع البرمجة - الصف الثاني الثانوي | فريق The Developers">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231e293b'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%2338bdf8' font-family='sans-serif' font-weight='bold'%3ETD%3C/text%3E%3C/svg%3E">
 
@@ -212,12 +211,30 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC2HZnPbpdPWX-Srs4ljJtPY2522Nya_8Y",
+      authDomain: "developers-f72f6.firebaseapp.com",
+      projectId: "developers-f72f6",
+      storageBucket: "developers-f72f6.firebasestorage.app",
+      messagingSenderId: "437578729284",
+      appId: "1:437578729284:web:21b45186a7cd94cd61f911"
+    };
+
+    // الإيميل ليس سراً. الحماية الحقيقية في قواعد Firestore + الباسورد عند Firebase.
+    const EDIT_EMAIL = "ahmed.aswany432@gmail.com";
+
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    const contentRef = doc(db, "site", "content");
+
     (function () {
       var STORAGE_KEY = "the_developers_v9";
-      // ملاحظة: أي باسورد داخل كود الصفحة ظاهر لمن يفتح "عرض المصدر".
-      // الحماية الحقيقية تحتاج سيرفر.
-      var EDIT_PASSWORD = "phantom_strike";
       var MEMBER_IDS = ["member1", "member2", "member3", "member4", "member5"];
       var RANK_LABELS = ["المحور الأول", "المحور الثاني", "المحور الثالث", "المحور الرابع", "المحور الخامس"];
 
@@ -243,7 +260,6 @@
       var confirmYesBtn = document.getElementById("confirmYesBtn");
       var confirmNoBtn = document.getElementById("confirmNoBtn");
       var pendingConfirm = null;
-      var sharedDoc = null;
 
       function askConfirm(message, onYes) {
         pendingConfirm = onYes;
@@ -419,24 +435,34 @@
       }
 
       function initSharedStore() {
-        if (!window.claude || typeof window.claude.use !== "function") return;
-        window.claude.use("db").then(function (db) {
-          if (!db) return;
-          sharedDoc = db.doc("site/content");
-          sharedDoc.onSnapshot(function (snap) {
-            if (snap.exists) applySharedData(snap.data());
-          }, function () {});
-        }).catch(function () {});
+        onSnapshot(contentRef, function (snap) {
+          if (snap.exists()) applySharedData(snap.data());
+        }, function () {});
       }
 
-      function pushShared(texts, order, okMessage) {
-        if (!sharedDoc) return false;
-        sharedDoc.set({ texts: texts, order: order }).then(function () {
+      function pushShared(texts, order) {
+        return setDoc(contentRef, { texts: texts, order: order });
+      }
+
+      function leaveEditSession() {
+        signOut(auth).catch(function () {});
+      }
+
+      function saveToCloud(texts, order, okMessage, saveResult) {
+        setStatus("جارٍ الحفظ...");
+        var slow = setTimeout(function () {
+          setStatus("الحفظ بطيء، تأكد من الإنترنت ولا تغلق الصفحة");
+        }, 8000);
+
+        pushShared(texts, order).then(function () {
+          clearTimeout(slow);
           setStatus(okMessage);
         }).catch(function () {
-          setStatus("تم الحفظ في متصفحك فقط (ليس لديك صلاحية التعديل المشترك)");
-        });
-        return true;
+          clearTimeout(slow);
+          setStatus(saveResult === "saved"
+            ? "تم الحفظ في متصفحك فقط (تعذر الحفظ للجميع)"
+            : "تعذر الحفظ");
+        }).then(leaveEditSession);
       }
 
       function getRoleTexts() {
@@ -553,13 +579,28 @@
       }
 
       function checkPassword() {
-        if (passwordInput.value === EDIT_PASSWORD) {
+        var pwd = passwordInput.value;
+        if (!pwd) return;
+
+        confirmLoginBtn.disabled = true;
+        passwordError.textContent = "جارٍ التحقق...";
+
+        signInWithEmailAndPassword(auth, EDIT_EMAIL, pwd).then(function () {
           closePasswordModal();
           activateEditMode();
-        } else {
-          passwordError.textContent = "الباسورد غير صحيح";
+        }).catch(function (err) {
+          var code = err && err.code;
+          if (code === "auth/too-many-requests") {
+            passwordError.textContent = "محاولات كثيرة، حاول بعد قليل";
+          } else if (code === "auth/network-request-failed") {
+            passwordError.textContent = "تعذر الاتصال بالإنترنت";
+          } else {
+            passwordError.textContent = "الباسورد غير صحيح";
+          }
           passwordInput.select();
-        }
+        }).then(function () {
+          confirmLoginBtn.disabled = false;
+        });
       }
 
       function toggleEditMode() {
@@ -567,10 +608,7 @@
 
         var saveResult = saveAllState();
         deactivateEditMode();
-        setStatus(saveResult === "saved" ? "تم الحفظ في متصفحك" : "تم التطبيق (بدون حفظ دائم على هذا المتصفح)");
-        if (pushShared(savedTexts, savedOrder, "تم الحفظ ومشاركته مع الفريق")) {
-          setStatus("جارٍ الحفظ للجميع...");
-        }
+        saveToCloud(savedTexts, savedOrder, "تم الحفظ ومشاركته مع الجميع", saveResult);
       }
 
       function discardChanges() {
@@ -581,6 +619,7 @@
           applyOrder(savedOrder);
           applyTexts(savedTexts);
           setStatus("تم تجاهل التعديلات");
+          leaveEditSession();
         }
 
         if (hasUnsavedChanges()) {
@@ -601,8 +640,7 @@
           applyTexts(defaultTexts);
           savedTexts = Object.assign({}, defaultTexts);
           savedOrder = defaultOrder.slice();
-          setStatus("تمت إعادة الضبط");
-          pushShared(defaultTexts, defaultOrder, "تمت إعادة الضبط للجميع");
+          saveToCloud(defaultTexts, defaultOrder, "تمت إعادة الضبط للجميع", "saved");
         });
       }
 
